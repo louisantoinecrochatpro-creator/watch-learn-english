@@ -4,19 +4,25 @@ A family app for kids to watch English videos and Shorts **only from channels th
 
 - No comments, no recommendations, no YouTube search.
 - Search only inside the approved channels, in English.
-- English subtitles, speed and full screen can be Allowed, Blocked or need a parent PIN.
+- English subtitles, speed and full screen can be Allowed, Blocked or need a parent's code.
 - Parents manage channels, videos, settings and accounts from the app.
+- On Android and PC, removing the app can ask for a parent's code.
 
-## Install on Android
+## Install
 
-1. Open the latest release: **[Releases › Latest](../../releases/latest)**.
-2. Download `watch-learn-english.apk`.
-3. Open it and allow your browser to install apps if Android asks.
+Open **https://watch-learn-english.web.app** and click **Install the app**, or use the latest release: **[Releases › Latest](../../releases/latest)**.
 
-The app checks this page by itself and shows **“A new version is ready”** when there is an update.
+| Device | File |
+|---|---|
+| Android phone or tablet | `watch-learn-english.apk` |
+| Windows PC | `watch-learn-english-setup.exe` |
+| Mac | `watch-learn-english.dmg` |
+| iPhone and iPad | Nothing to install: open the website in Safari |
+
+The apps check this page by themselves and show **“A new version is ready”** when there is an update.
 
 ## About this repository
 
-This repository only hosts the Android app files (APK) for updates. The source code is not published here.
+This repository hosts the app files for updates, and the small PC and Mac window (`desktop`). The rest of the source code is not published here.
 
 *Not affiliated with YouTube or Google. Videos are played with the official YouTube player.*
