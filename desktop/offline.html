@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <title>Watch &amp; Learn English</title>
+  <style>
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #faf6ee; color: #111827; font-family: Nunito, system-ui, sans-serif; text-align: center; }
+    h1 { margin: 0 0 12px; font-size: 32px; }
+    p { margin: 0 0 28px; font-size: 19px; color: #4b5563; }
+    button { height: 60px; padding: 0 40px; border: 0; border-radius: 99px; background: #2f6fe4; color: #fff; font: 800 20px Nunito, system-ui, sans-serif; cursor: pointer; }
+  </style>
+  <main>
+    <h1>No internet</h1>
+    <p>Check the connection, then try again.</p>
+    <button autofocus>Try again</button>
+  </main>
+  <script>
+    const go = () => location.replace(new URLSearchParams(location.search).get('to'));
+    document.querySelector('button').onclick = go;
+    addEventListener('online', go);
+  </script>
+</html>

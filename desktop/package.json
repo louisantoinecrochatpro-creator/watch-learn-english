@@ -1,0 +1,62 @@
+{
+  "name": "watch-learn-english-desktop",
+  "productName": "Watch & Learn English",
+  "private": true,
+  "version": "1.3.0",
+  "description": "Watch & Learn English for Windows and Mac",
+  "author": "Watch & Learn English",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "win": "electron-builder --win --publish never",
+    "mac": "electron-builder --mac --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.7.0",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "com.watchlearnenglish.desktop",
+    "directories": {
+      "output": "out"
+    },
+    "files": [
+      "main.cjs",
+      "signin.cjs",
+      "preload.cjs",
+      "offline.html",
+      "build/icon.png"
+    ],
+    "electronLanguages": [
+      "en-US"
+    ],
+    "win": {
+      "target": "nsis",
+      "executableName": "WatchLearnEnglish"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": true,
+      "include": "build/installer.nsh",
+      "artifactName": "watch-learn-english-setup.${ext}",
+      "createDesktopShortcut": true,
+      "installerLanguages": [
+        "en_US"
+      ]
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "universal"
+          ]
+        }
+      ],
+      "category": "public.app-category.education",
+      "identity": "-",
+      "hardenedRuntime": false,
+      "artifactName": "watch-learn-english.${ext}"
+    }
+  }
+}

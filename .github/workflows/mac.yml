@@ -1,0 +1,43 @@
+# Fabrique l'appli Mac (.dmg) sur un Mac de GitHub, et l'essaie. Lancé à la main ; ne publie rien.
+name: Mac app
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  mac:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run mac
+      - name: Install it like a parent would
+        run: |
+          hdiutil attach out/watch-learn-english.dmg -mountpoint /tmp/wle
+          cp -R "/tmp/wle/Watch & Learn English.app" /Applications/
+          codesign --verify --deep --strict "/Applications/Watch & Learn English.app"
+          lipo -archs "/Applications/Watch & Learn English.app/Contents/MacOS/Watch & Learn English"
+      - name: A child with a Standard account cannot remove it
+        run: |
+          sudo sysadminctl -addUser kidtest -password "$(uuidgen)" -home /Users/kidtest
+          if sudo -u kidtest mv "/Applications/Watch & Learn English.app" /tmp/stolen; then echo "It was removed"; exit 1; fi
+          test -d "/Applications/Watch & Learn English.app"
+      - name: It opens and stays open
+        run: |
+          open "/Applications/Watch & Learn English.app"
+          sleep 25
+          pgrep -f "Watch & Learn English.app/Contents/MacOS"
+          screencapture -x screen.png || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mac-app
+          path: |
+            desktop/out/watch-learn-english.dmg
+            desktop/screen.png
+          retention-days: 7
