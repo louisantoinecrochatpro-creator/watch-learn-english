@@ -2,7 +2,7 @@
   "name": "watch-learn-english-desktop",
   "productName": "Watch & Learn English",
   "private": true,
-  "version": "1.5.0",
+  "version": "1.6.0",
   "description": "Watch & Learn English for Windows and Mac",
   "author": "Watch & Learn English",
   "main": "main.cjs",
