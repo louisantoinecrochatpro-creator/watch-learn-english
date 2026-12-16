@@ -6,6 +6,8 @@ const { randomBytes, timingSafeEqual } = require('node:crypto');
 const http = require('node:http');
 
 const LIMIT_MS = 5 * 60_000;
+/** Revenu dans l'appli sans avoir fini : temps avant de rendre la main au bouton. */
+const BACK_MS = 12_000;
 let current = null;
 
 const same = (a, b) => a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
@@ -29,7 +31,7 @@ function waitForToken({ origin, search, win, open }) {
     };
     const stop = (error) => end(() => reject(error));
     // Revenu dans l'appli sans avoir fini : on redonne la main au bouton.
-    const onFocus = () => (back = setTimeout(() => stop(cancelled()), 2500));
+    const onFocus = () => (back = setTimeout(() => stop(cancelled()), BACK_MS));
     const onBlur = () => clearTimeout(back);
     const onClosed = () => stop(cancelled());
 
@@ -39,7 +41,9 @@ function waitForToken({ origin, search, win, open }) {
         res.end(page(title, text));
       };
       const { port } = server.address();
-      if (req.method !== 'POST' || req.url !== '/' || req.headers.host !== `127.0.0.1:${port}` || req.headers.origin !== origin) {
+      // Depuis un site https, le navigateur peut envoyer « Origin: null » ; le numéro secret fait foi (vérifié plus bas).
+      const from = req.headers.origin;
+      if (req.method !== 'POST' || req.url !== '/' || req.headers.host !== `127.0.0.1:${port}` || (from !== origin && from !== 'null')) {
         return reply(404, 'Nothing here', 'Go back to the app.');
       }
       let body = '';
