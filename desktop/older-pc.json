@@ -1,0 +1,18 @@
+{
+  "extends": null,
+  "appId": "com.watchlearnenglish.desktop",
+  "electronVersion": "22.3.27",
+  "extraMetadata": { "wleOlder": true },
+  "directories": { "output": "out-older" },
+  "files": ["main.cjs", "signin.cjs", "preload.cjs", "offline.html", "build/icon.png"],
+  "electronLanguages": ["en-US"],
+  "win": { "target": [{ "target": "nsis", "arch": ["x64", "ia32"] }], "executableName": "WatchLearnEnglish" },
+  "nsis": {
+    "oneClick": true,
+    "perMachine": true,
+    "include": "build/installer.nsh",
+    "artifactName": "watch-learn-english-older-pc.${ext}",
+    "createDesktopShortcut": true,
+    "installerLanguages": ["en_US"]
+  }
+}

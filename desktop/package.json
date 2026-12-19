@@ -2,14 +2,16 @@
   "name": "watch-learn-english-desktop",
   "productName": "Watch & Learn English",
   "private": true,
-  "version": "1.7.0",
+  "version": "1.8.0",
   "description": "Watch & Learn English for Windows and Mac",
   "author": "Watch & Learn English",
   "main": "main.cjs",
   "scripts": {
     "start": "electron .",
     "win": "electron-builder --win --publish never",
-    "mac": "electron-builder --mac --publish never"
+    "mac": "electron-builder --mac --publish never",
+    "win:older": "electron-builder --win --publish never --config older-pc.json",
+    "mac:older": "electron-builder --mac --publish never --config older-mac.json"
   },
   "devDependencies": {
     "electron": "45.7.0",

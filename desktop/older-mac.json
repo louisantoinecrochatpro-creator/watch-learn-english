@@ -1,0 +1,17 @@
+{
+  "extends": null,
+  "appId": "com.watchlearnenglish.desktop",
+  "electronVersion": "26.6.10",
+  "extraMetadata": { "wleOlder": true },
+  "directories": { "output": "out-older" },
+  "files": ["main.cjs", "signin.cjs", "preload.cjs", "offline.html", "build/icon.png"],
+  "electronLanguages": ["en", "en-US"],
+  "mac": {
+    "target": [{ "target": "dmg", "arch": ["universal"] }],
+    "category": "public.app-category.education",
+    "identity": "-",
+    "hardenedRuntime": false,
+    "minimumSystemVersion": "10.13",
+    "artifactName": "watch-learn-english-older-mac.${ext}"
+  }
+}

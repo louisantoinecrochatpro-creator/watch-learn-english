@@ -16,6 +16,7 @@ const APP_URL = pkg.wleUrl || (!app.isPackaged && process.env.WLE_URL) || 'https
 const ORIGIN = new URL(APP_URL).origin;
 const RELEASES = 'https://github.com/louisantoinecrochatpro-creator/watch-learn-english/releases/';
 const uninstalling = process.argv.includes('--uninstall');
+/** « wleOlder » : fichier pour vieux ordinateurs (older-mac.json, older-pc.json) ; ses mises à jour restent dans cette version. */
 /** Versions de test seulement : { port } permet de piloter la fenêtre, et le navigateur ne s'ouvre pas. */
 const test = pkg.wleTest;
 if (test) app.commandLine.appendSwitch('remote-debugging-port', String(test.port));
@@ -116,7 +117,7 @@ function openWindow() {
       preload: path.join(__dirname, 'preload.cjs'),
       contextIsolation: true,
       sandbox: true,
-      additionalArguments: [`--wle-version=${app.getVersion()}`],
+      additionalArguments: [`--wle-version=${app.getVersion()}`, ...(pkg.wleOlder ? ['--wle-older'] : [])],
       nodeIntegration: false,
       devTools: !app.isPackaged,
     },
@@ -127,8 +128,10 @@ function openWindow() {
   const page = win.webContents;
   // L'enfant reste dans l'appli : ni autre site, ni nouvelle fenêtre (liens du lecteur YouTube compris).
   page.setWindowOpenHandler(() => ({ action: 'deny' }));
-  const stay = (event) => {
-    if (event.isMainFrame !== false && new URL(event.url).origin !== ORIGIN) event.preventDefault();
+  // Les anciens moteurs (vieux PC et vieux Mac) donnent l'adresse à part, pas dans « event ».
+  const stay = (event, url, _inPlace, isMainFrame) => {
+    if ((event.isMainFrame ?? isMainFrame) === false) return;
+    if (new URL(event.url ?? url).origin !== ORIGIN) event.preventDefault();
   };
   page.on('will-navigate', stay);
   page.on('will-redirect', stay);

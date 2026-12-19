@@ -1,4 +1,4 @@
-# Fabrique l'appli Mac (.dmg) sur un Mac de GitHub, et l'essaie. Lancé à la main ; ne publie rien.
+# Fabrique les deux applis Mac (.dmg) sur un Mac de GitHub, et les essaie. Lancé à la main ; ne publie rien.
 name: Mac app
 on: workflow_dispatch
 permissions:
@@ -6,7 +6,7 @@ permissions:
 jobs:
   mac:
     runs-on: macos-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     defaults:
       run:
         working-directory: desktop
@@ -17,6 +17,28 @@ jobs:
           node-version: 22
       - run: npm ci
       - run: npm run mac
+      - run: npm run mac:older
+      - name: The older file really accepts macOS 10.13
+        run: |
+          hdiutil attach out-older/watch-learn-english-older-mac.dmg -mountpoint /tmp/wle-older
+          APP="/tmp/wle-older/Watch & Learn English.app"
+          codesign --verify --deep --strict "$APP"
+          MIN=$(/usr/libexec/PlistBuddy -c "Print LSMinimumSystemVersion" "$APP/Contents/Info.plist")
+          echo "Minimum macOS: $MIN"
+          case "$MIN" in 10.13|10.13.*) ;; *) exit 1 ;; esac
+          for f in "$APP/Contents/MacOS/Watch & Learn English" "$APP/Contents/Frameworks/Electron Framework.framework/Electron Framework"; do
+            lipo -archs "$f"
+            otool -arch x86_64 -l "$f" | grep -A4 -E "LC_VERSION_MIN_MACOSX|LC_BUILD_VERSION" | grep -E "version|minos" | tee /tmp/min.txt
+            grep -qE "10\.1[0-3]" /tmp/min.txt
+          done
+          hdiutil imageinfo out-older/watch-learn-english-older-mac.dmg | grep -E "^Format|partition-filesystems|APFS|HFS" || true
+          mkdir -p /tmp/older && cp -R "$APP" /tmp/older/
+          open "/tmp/older/Watch & Learn English.app"
+          sleep 25
+          pgrep -f "/tmp/older/Watch & Learn English.app/Contents/MacOS"
+          screencapture -x screen-older.png || true
+          pkill -f "/tmp/older/Watch & Learn English.app/Contents/MacOS" || true
+          sleep 3
       - name: Install it like a parent would
         run: |
           hdiutil attach out/watch-learn-english.dmg -mountpoint /tmp/wle
@@ -39,5 +61,7 @@ jobs:
           name: mac-app
           path: |
             desktop/out/watch-learn-english.dmg
+            desktop/out-older/watch-learn-english-older-mac.dmg
             desktop/screen.png
+            desktop/screen-older.png
           retention-days: 7

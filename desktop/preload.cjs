@@ -8,6 +8,7 @@ if (location.protocol !== 'file:') {
   contextBridge.exposeInMainWorld('wleDesktop', {
     platform: process.platform === 'darwin' ? 'mac' : 'windows',
     version,
+    older: process.argv.includes('--wle-older'),
     signIn: call('signIn'),
     download: call('download'),
     guard: {
