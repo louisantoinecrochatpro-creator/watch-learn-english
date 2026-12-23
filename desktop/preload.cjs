@@ -11,6 +11,11 @@ if (location.protocol !== 'file:') {
     older: process.argv.includes('--wle-older'),
     signIn: call('signIn'),
     download: call('download'),
+    captions: {
+      onText: (listener) => {
+        ipcRenderer.on('wle:captions', (_event, text) => listener(text));
+      },
+    },
     guard: {
       getState: call('guard:state'),
       arm: call('guard:arm'),

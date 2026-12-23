@@ -4,7 +4,7 @@
  * - PC : le désinstalleur lance cette appli avec « --uninstall » ; elle demande le code d'un parent
  *   et répond par son code de sortie : 0 = on peut désinstaller, 1 = non.
  */
-const { app, BrowserWindow, ipcMain, Menu, session, shell } = require('electron');
+const { app, BrowserWindow, ipcMain, Menu, net, session, shell } = require('electron');
 const { randomBytes } = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -148,6 +148,51 @@ function lockSession() {
   session.defaultSession.setPermissionRequestHandler((_wc, permission, done) => done(allow.has(permission)));
 }
 
+/* ---------- Sous-titres façon Netflix (maquettes 49 à 51) ---------- */
+
+/** Un texte d'une heure pèse environ 1 Mo : au-delà de 5, ce n'est pas un sous-titre. */
+const MAX_TEXT = 5_000_000;
+
+/** Lit une adresse de YouTube, comme son lecteur vient de le faire. */
+function readAgain(url) {
+  return new Promise((done, fail) => {
+    const request = net.request({ url, session: session.defaultSession });
+    request.on('response', (response) => {
+      const parts = [];
+      let size = 0;
+      response.on('data', (part) => {
+        size += part.length;
+        if (size > MAX_TEXT) request.abort();
+        else parts.push(part);
+      });
+      response.on('error', fail);
+      response.on('end', () => (response.statusCode === 200 ? done(Buffer.concat(parts).toString('utf8')) : fail(new Error(String(response.statusCode)))));
+    });
+    request.on('error', fail);
+    request.on('abort', () => fail(new Error('Too long')));
+    request.end();
+  });
+}
+
+/**
+ * La page n'a pas le droit de voir le texte que YouTube envoie à son lecteur. L'appli relit la même adresse et le
+ * lui donne : elle en fait ses propres sous-titres (src/subtitles). Rien d'autre n'est lu.
+ */
+function watchCaptions() {
+  const last = new Map();
+  const urls = ['https://www.youtube.com/api/timedtext*', 'https://www.youtube-nocookie.com/api/timedtext*'];
+  session.defaultSession.webRequest.onCompleted({ urls }, ({ url, statusCode }) => {
+    // Notre propre relecture passe ici aussi : une même adresse n'est lue qu'une fois par minute.
+    if (statusCode !== 200 || Date.now() - (last.get(url) ?? 0) < 60_000) return;
+    if (last.size > 50) last.clear();
+    last.set(url, Date.now());
+    readAgain(url).then(
+      (body) => win?.webContents.send('wle:captions', { url, body }),
+      () => undefined, // les sous-titres de YouTube restent à l'écran
+    );
+  });
+}
+
 if (process.platform === 'win32') app.setAppUserModelId('com.watchlearnenglish.desktop');
 
 if (uninstalling && !readGuard().armed) {
@@ -164,6 +209,7 @@ if (uninstalling && !readGuard().armed) {
   });
   app.whenReady().then(() => {
     lockSession();
+    watchCaptions();
     registerCalls();
     openWindow();
     app.on('activate', () => win ?? openWindow());
