@@ -17,7 +17,7 @@ Open **https://watch-learn-english.web.app** and click **Install the app**, or u
 |---|---|
 | Android phone or tablet | `watch-learn-english.apk` |
 | Windows PC | `watch-learn-english-setup.exe` |
-| Mac | [`watch-learn-english.dmg`](../../releases/download/v1.14.0/watch-learn-english.dmg) (1.14.0, it shows the up-to-date website) |
+| Mac | `watch-learn-english.dmg` |
 | iPhone and iPad | Nothing to install: open the website in Safari |
 
 The apps check this page by themselves and show **“A new version is ready”** when there is an update.
