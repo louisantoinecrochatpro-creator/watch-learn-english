@@ -4,7 +4,7 @@ A family app for kids to watch English videos and Shorts **only from channels th
 
 - No comments, no recommendations, no YouTube search.
 - Search only inside the approved channels, in English.
-- Subtitles come by themselves, big and easy to read. In videos they stay on: only a parent's code turns them off. In Shorts, the child is free to hide them. They start in English; with a parent's code, they change to French or Spanish.
+- Subtitles come by themselves, big and easy to read. In videos they stay on: only a parent's code turns them off. In Shorts, the child is free to hide them. They start in English; with a parent's code, they change to French or Spanish. French videos have no subtitles.
 - Shorts, the translator, speed and full screen can be Allowed, Blocked or need a parent's code.
 - Parents manage channels, videos, settings and accounts from the app.
 - On Android and PC, removing the app can ask for a parent's code.
